@@ -1,0 +1,218 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ============================================================================
+ * DESIGN TOKENS
+ * Customize your palette here. Dark mode is the default; light mode swaps
+ * the exact same semantic CSS custom properties on the :root element.
+ * ============================================================================ */
+
+:root {
+  /* Light mode — crisp warm paper terminal */
+  --bg: #f6f7f6;
+  --bg-elevated: #ffffff;
+  --bg-subtle: #ebeeec;
+  --bg-terminal: #f9faf9;
+  --bg-terminal-header: #eef1ef;
+  --border: rgba(17, 24, 21, 0.09);
+  --border-strong: rgba(17, 24, 21, 0.19);
+  --fg: #111614;
+  --fg-muted: #4a5450;
+  --fg-subtle: #5c6863;
+  --accent: #047857;
+  --accent-hover: #065f46;
+  --accent-soft: rgba(4, 120, 87, 0.09);
+  --accent-border: rgba(4, 120, 87, 0.28);
+  --accent-fg: #f8faf9;
+  --danger: #b91c1c;
+  --warn: #b45309;
+  --scanline-alpha: 0.025;
+  --shadow-card: 0 1px 2px rgba(17, 24, 21, 0.04), 0 8px 24px -16px rgba(17, 24, 21, 0.12);
+  --shadow-terminal: 0 12px 40px -20px rgba(17, 24, 21, 0.2), 0 1px 3px rgba(17, 24, 21, 0.06);
+  color-scheme: light;
+}
+
+.dark {
+  /* Dark mode — deep obsidian charcoal (never pure #000) */
+  --bg: #0c0d0e;
+  --bg-elevated: #121416;
+  --bg-subtle: #191c1f;
+  --bg-terminal: #0f1113;
+  --bg-terminal-header: #16191c;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --fg: #e7e9ec;
+  --fg-muted: #9aa2aa;
+  --fg-subtle: #828b95;
+  --accent: #34d399;
+  --accent-hover: #6ee7b7;
+  --accent-soft: rgba(52, 211, 153, 0.11);
+  --accent-border: rgba(52, 211, 153, 0.3);
+  --accent-fg: #062118;
+  --danger: #f87171;
+  --warn: #fbbf24;
+  --scanline-alpha: 0.04;
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 12px 32px -20px rgba(0, 0, 0, 0.65);
+  --shadow-terminal: 0 0 0 1px rgba(255, 255, 255, 0.04), 0 24px 64px -24px rgba(0, 0, 0, 0.85);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-bg: var(--bg);
+  --color-elevated: var(--bg-elevated);
+  --color-subtle: var(--bg-subtle);
+  --color-border-line: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-border: var(--accent-border);
+  --color-accent-fg: var(--accent-fg);
+}
+
+/* Base styles */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 220ms ease, color 220ms ease;
+}
+
+/* Subtle dot-grid backdrop inspired by refined dev portfolios */
+.bg-grid-pattern {
+  background-image: radial-gradient(var(--border-strong) 0.75px, transparent 0.75px);
+  background-size: 26px 26px;
+}
+
+/* Accessible focus ring */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Selection styling */
+::selection {
+  background-color: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* Subtle CRT scanline overlay (toggleable via data-crt="on" on <html>) */
+.crt-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 260ms ease;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0) 0px,
+      rgba(0, 0, 0, 0) 2px,
+      rgba(0, 0, 0, var(--scanline-alpha)) 2px,
+      rgba(0, 0, 0, var(--scanline-alpha)) 3px
+    );
+}
+
+html[data-crt="on"] .crt-overlay {
+  opacity: 1;
+}
+
+/* Subtle phosphor vignette on terminal window when CRT is on */
+html[data-crt="on"] .terminal-crt-glow {
+  box-shadow:
+    var(--shadow-terminal),
+    inset 0 0 60px rgba(52, 211, 153, 0.035);
+}
+
+/* Classic blinking block/bar cursor */
+@keyframes blink-cursor {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+.cursor-blink {
+  animation: blink-cursor 1.05s steps(1, end) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor-blink {
+    animation: none;
+    opacity: 1;
+  }
+  .crt-overlay {
+    display: none;
+  }
+}
+
+/* Refined scrollbars for terminal output & page */
+.terminal-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.terminal-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.terminal-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.terminal-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--border-strong);
+  border-radius: 9999px;
+}
+
+/* Custom desktop cursor mode (only applied on fine pointers) */
+@media (pointer: fine) and (hover: hover) {
+  html.has-custom-cursor body,
+  html.has-custom-cursor a,
+  html.has-custom-cursor button,
+  html.has-custom-cursor [role="button"],
+  html.has-custom-cursor label {
+    cursor: none;
+  }
+
+  html.has-custom-cursor input,
+  html.has-custom-cursor textarea {
+    cursor: text;
+  }
+}
+
+/* Print styles for /resume */
+@media print {
+  .no-print,
+  .crt-overlay {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #111614 !important;
+  }
+}
